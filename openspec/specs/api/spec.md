@@ -37,7 +37,7 @@ As long as the card processor has not said `taken` or `declined`, the payment SH
 #### Scenario: The answer comes late
 
 - **WHEN** the card processor takes longer than 5 seconds
-- **THEN** the customer gets 202 and is asked to wait and not to pay a second time
+- **THEN** the caller gets 202 and is asked to wait and not to pay a second time
 - **AND** the same call, sent again, says `taken` once the answer is there
 
 #### Scenario: The card processor refuses us
@@ -47,7 +47,7 @@ As long as the card processor has not said `taken` or `declined`, the payment SH
 
 #### Scenario: The customer has left
 
-- **WHEN** the card processor did not answer, and nobody sends the call again
+- **WHEN** the card processor did not answer, and the customer has left the page
 - **THEN** the app asks by itself, and the payment becomes `taken`
 
 #### Scenario: The program ends in the middle

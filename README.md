@@ -4,15 +4,9 @@ Takes a customer's payment. The app belongs to the team Checkout of Paved Roads,
 
 A customer pays on a page of merchant-app. Their card becomes a token there, and the browser sends us the token, never the card. `api` writes the payment down, asks the card processor for the money, and tells the customer how it went. Then `recorder` writes it into the books of ledger.
 
-```mermaid
-flowchart LR
-  browser["the customer's browser"] -- pay --> api
-  merchant-app -- read --> api
-  refunds -- read --> api
-  api --> card-processor
-  api -- payment-made --> recorder
-  recorder -- write --> ledger
-```
+![A customer pays at the component api of payments, which writes the payment down and only then asks the card processor for the money. When the money is taken, the component recorder fetches a message about it and adds the payment to the ledger. The apps merchant-app and refunds may only read.](docs/drawings/payments.png)
+
+*Its source is [payments.drawio](docs/drawings/payments.drawio), and [this is how to change it](https://pavedroads.github.io/company-handbook/do/change-a-drawing/).*
 
 ## Who may call it
 
@@ -28,12 +22,16 @@ An amount is a whole number of pence. A payment is `asked`, and then `taken` or 
 
 ## When nobody knows yet
 
+![A payment is written down as asked before the card processor hears of it. A yes makes it taken and a no makes it declined, both for good. Without a clear answer the caller is told to wait, and we ask again with the same key, so the money is taken once.](docs/drawings/when-nobody-knows.png)
+
+*Its source is [when-nobody-knows.drawio](docs/drawings/when-nobody-knows.drawio), and [this is how to change it](https://pavedroads.github.io/company-handbook/do/change-a-drawing/).*
+
 The card processor can be late, or silent, or answer twice. No payment gets lost then, and none is taken twice:
 
 1. We write the payment down as `asked` before we ask for the money.
 2. We ask with the payment's own number as the key. The card processor takes the money once for each key, however often we ask.
-3. After five seconds without an answer the customer gets **202** with `"state": "asked"`, and reads the truth: we do not know yet, please do not pay a second time.
-4. The same call with the same `Idempotency-Key` says how it went. When nobody sends it, we ask by ourselves: after 15 seconds, and then with longer and longer pauses, ten minutes at most.
+3. After five seconds without an answer the caller gets **202** with `"state": "asked"`, and the truth in words: we do not know yet, please do not pay a second time.
+4. The same call with the same `Idempotency-Key` says how it went. We also ask by ourselves: after 15 seconds, and then with longer and longer pauses, ten minutes at most.
 
 Only the words `taken` and `declined` end a payment. The code is [src/payment/take.ts](src/payment/take.ts), and [tests/when-nobody-answers.test.ts](tests/when-nobody-answers.test.ts) plays every case, also the one where our program is killed in the middle.
 
