@@ -34,6 +34,11 @@ While the ledger does not answer, or does not let us in, the recorder SHALL hold
 - **WHEN** the ledger answers 401, 403 or 404, because our pass does not count right now or its version is another one
 - **THEN** the message waits, and the entry is written as soon as the ledger lets us in
 
+#### Scenario: The wall around the ledger does not let us through, and says so in plain words
+
+- **WHEN** the network refuses the call with 403 and the words "Access denied", so the ledger was never asked
+- **THEN** the message waits as well
+
 #### Scenario: The ledger says no
 
 - **WHEN** the ledger refuses an entry with 409 or 422
