@@ -9,7 +9,7 @@ import { startDatabase } from './database.ts'
 import { start } from './start.ts'
 
 export type Asked = { path: string; headers: IncomingHttpHeaders; body: any }
-type Said = { status?: number; body?: unknown } | 'nothing'
+type Said = { status?: number; body?: unknown; words?: string } | 'nothing'          // `words` is an answer in plain text
 
 /** Another program. The test decides what it answers, and sees what it was asked. */
 export async function neighbour(t: TestContext, answer: (asked: Asked) => Said | Promise<Said>) {
@@ -19,7 +19,7 @@ export async function neighbour(t: TestContext, answer: (asked: Asked) => Said |
     for await (const part of request) parts.push(part)
     asked.push({ path: request.url!, headers: request.headers, body: JSON.parse(Buffer.concat(parts).toString()) })
     const said = await answer(asked.at(-1)!)
-    if (said !== 'nothing') reply.writeHead(said.status ?? 200, { 'content-type': 'application/json' }).end(JSON.stringify(said.body))
+    if (said !== 'nothing') reply.writeHead(said.status ?? 200, { 'content-type': said.words ? 'text/plain' : 'application/json' }).end(said.words ?? JSON.stringify(said.body))
   }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => { server.close(); server.closeAllConnections() })

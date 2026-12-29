@@ -29,6 +29,17 @@ test('A payment goes into the books', async t => {
   for (const { body } of asked) assert.equal(body.lines.reduce((sum: number, line: { amount: number }) => sum + line.amount, 0), 0)
 })
 
+test('The wall around the ledger does not let us through, and says so in plain words', async t => {
+  let said = { status: 403, words: 'Access denied\r\n' }
+  const { asked, url } = await neighbour(t, () => said)
+  process.env.LEDGER_URL = url
+  // The ledger was never asked. So the message waits, and is not put aside after five times.
+  await assert.rejects(record(payment), error => error instanceof NoAnswer && !error.mistake && error.called === 'ledger' && /ledger says 403, and not as JSON/.test(error.message))
+  said = { status: 200, words: 'It works!' }
+  await assert.rejects(record(payment), error => error instanceof NoAnswer && error.mistake, 'something else stands at this address, and waiting does not help')
+  assert.equal(asked.length, 2)
+})
+
 test('The same message twice', async t => {
   const asked = await ledger(t, 201, 200)
   await record(payment)
